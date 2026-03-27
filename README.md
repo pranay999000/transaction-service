@@ -4,7 +4,48 @@ A RESTful API built in **Go** (stdlib only, no external dependencies) that manag
 
 ---
 
-Architecture Documentation
+## Versions
+| Tech           | Version |
+|----------------|---------|
+| Go             | 1.22    |
+| Docker         | 29.3.1  |
+| Docker Compose | 5.1.1   |
+
+
+
+## 🚀 How to Run
+
+### ▶️ Run Locally
+Start the service on `localhost:8080`:
+
+```
+./run
+```
+🐳 Docker Commands
+Start with Docker
+```
+./run docker
+```
+Stop Containers
+```
+./run stop
+```
+Clean Up (Remove Containers, Networks, etc.)
+```
+./run down
+```
+🧪 Run Tests
+```
+./run test
+```
+🏗️ Build the Project
+```
+./run build
+```
+
+---
+
+# Architecture Documentation
 
 ## Project Structure
 
