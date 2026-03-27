@@ -416,12 +416,6 @@ Content-Type: application/json
 
 You can override Docker naming with `IMAGE_NAME` (default: `transactions-api:local`) and `CONTAINER_NAME` (default: `transactions-api-api`).
 
-### Custom port
-
-```bash
-PORT=9090 ./run
-```
-
 ---
 
 ## Running Tests
