@@ -26,11 +26,11 @@ Start with Docker
 ```
 ./run docker
 ```
-Stop Containers
+🛑 Stop Containers
 ```
 ./run stop
 ```
-Clean Up (Remove Containers, Networks, etc.)
+🧹 Clean Up (Remove Containers, Networks, etc.)
 ```
 ./run down
 ```
