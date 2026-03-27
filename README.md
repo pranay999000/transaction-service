@@ -36,8 +36,8 @@ transactions-api/
 │   │       ├── normal_purchase.go        # Specific strategies
 │   │       ├── purchase_installments.go
 │   │       ├── withdrawal.go
-│   │       ├── credit_voucher.go
-│   │       └── multiply.go               # Generic strategy
+│   │       └── credit_voucher.go
+│   │       
 │   │
 │   └── http/                   # HTTP utilities
 │       ├── errors.go           # Domain errors
@@ -50,12 +50,6 @@ transactions-api/
 ## Design Patterns
 
 ### 1. Feature-Based Architecture
-
-**Benefits:**
-- Code locality: All related code is co-located
-- Clear boundaries: Each feature is self-contained
-- Easier testing: Tests are organized by feature
-- Better scalability: Easy to extract features into microservices
 
 **Structure per feature:**
 ```
@@ -85,31 +79,8 @@ type AmountStrategy interface {
 | PurchaseInstallmentsStrategy | `purchase_installments.go` | Debit (negative) | 150 → -150 |
 | WithdrawalStrategy | `withdrawal.go` | Debit (negative) | 50 → -50 |
 | CreditVoucherStrategy | `credit_voucher.go` | Credit (positive) | -100 → 100 |
-| MultiplyStrategy | `multiply.go` | Generic multiplier | 100 × 0.02 = 2 |
 
-**Benefits:**
-- Open/Closed Principle: Easy to add new strategies
-- Single Responsibility: Each strategy handles one transformation
-- Domain-Driven Design: Operation-specific strategies
-- Testability: Strategies are independently testable
 
-**Adding a new strategy:**
-
-Option 1 - Dedicated strategy:
-```go
-// strategy/cashback.go
-type CashbackStrategy struct{}
-
-func (s CashbackStrategy) Transform(amount float64) float64 {
-    return amount * 0.02
-}
-```
-
-Option 2 - Reuse generic:
-```go
-case BonusPoints:
-    return strategy.MultiplyStrategy{Factor: 3.0}
-```
 
 ### 3. Dependency Injection
 
@@ -125,11 +96,6 @@ accountSvc := account.NewService(accountRepo)
 // Handlers (injected with services)
 accountHandler := account.NewHandler(accountSvc)
 ```
-
-**Benefits:**
-- Testability: Easy to inject mocks
-- Flexibility: Easy to swap implementations
-- Clarity: Dependencies are explicit
 
 ### 4. Repository Pattern
 
@@ -224,11 +190,6 @@ account/
 └── repository_test.go
 ```
 
-### Coverage
-- Account: 40%
-- Operation Type: 94.7%
-- Transaction: 62.8%
-
 ## API Endpoints
 
 | Method | Path | Handler | Description |
@@ -248,8 +209,6 @@ account/
 ### Why Strategy Pattern for Operation Types?
 - **Extensibility**: Easy to add new operation types without modifying existing code
 - **Domain Clarity**: Each operation has a clear, dedicated strategy
-- **Flexibility**: Support for complex transformations (multiply, round, etc.)
-- **Maintainability**: Avoids complex if/else chains
 
 ### Why Separate Strategy Folder?
 - **Organization**: Clear separation of concerns
