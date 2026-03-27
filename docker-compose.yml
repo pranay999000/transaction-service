@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    image: ${IMAGE_NAME:-transactions-api:local}
+    container_name: ${CONTAINER_NAME:-transactions-api-api}
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+    restart: unless-stopped
