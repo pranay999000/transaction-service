@@ -312,13 +312,6 @@ go test ./... -cover
    - Update `SeedOperationTypes()`
    - Add tests
 
-3. **Code Style:**
-   - Follow Go conventions
-   - Keep functions small and focused
-   - Write tests for new code
-   - Document exported types and functions
-
-
 ---
 
 ## Operation Types
