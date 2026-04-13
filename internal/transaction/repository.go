@@ -27,6 +27,8 @@ func NewInMemoryRepository() Repository {
 	}
 }
 
+//----------------------------------------------------------------------------------------------
+
 func (r *inMemoryRepository) Create(
 	accountID int,
 	opTypeID operation_type.OperationTypeID,
@@ -36,26 +38,16 @@ func (r *inMemoryRepository) Create(
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	strategy := operation_type.GetStrategy(opTypeID)
+	amount = r.transformAmount(amount, opTypeID)
 
-	if strategy == nil {
-		panic("No strategy assigned")
-	}
+	tx := r.addNewTransaction(accountID, amount, opTypeID)
 
-	amount = strategy.Transform(amount)
-
-	tx := &Transaction{
-		TransactionID:   r.nextID,
-		AccountID:       accountID,
-		OperationTypeID: opTypeID,
-		Amount:          amount,
-		EventDate:       time.Now().UTC(),
-	}
-	r.transactions[r.nextID] = tx
-	r.byAccount[accountID] = append(r.byAccount[accountID], tx)
-	r.nextID++
+	r.incrementNextID()
+	
 	return tx, nil
+
 }
+
 
 func (r *inMemoryRepository) FindByAccountID(accountID int) ([]Transaction, error) {
 	r.mu.RLock()
@@ -63,8 +55,48 @@ func (r *inMemoryRepository) FindByAccountID(accountID int) ([]Transaction, erro
 
 	ptrs := r.byAccount[accountID]
 	result := make([]Transaction, 0, len(ptrs))
+
 	for _, tx := range ptrs {
 		result = append(result, *tx)
 	}
 	return result, nil
+}
+
+//----------------------------------------------------------------------------------------------
+
+func (r *inMemoryRepository) transformAmount(amount float64, opTypeID operation_type.OperationTypeID) float64 {
+
+	strategy := operation_type.GetStrategy(opTypeID)
+
+	if strategy == nil {
+		panic("No strategy assigned")
+	}
+
+	return strategy.Transform(amount)
+
+}
+
+func (r *inMemoryRepository) addNewTransaction(
+	accountID int,
+	amount float64,
+	opTypeID operation_type.OperationTypeID,
+) *Transaction {
+
+	tx := &Transaction{
+		TransactionID: r.nextID,
+		AccountID: accountID,
+		OperationTypeID: opTypeID,
+		Amount: amount,
+		EventDate: time.Now().UTC(),
+	}
+
+	r.transactions[tx.TransactionID] = tx
+	r.byAccount[tx.AccountID] = append(r.byAccount[tx.AccountID], tx)
+
+	return tx
+
+}
+
+func (r *inMemoryRepository) incrementNextID() {
+	r.nextID += 1
 }

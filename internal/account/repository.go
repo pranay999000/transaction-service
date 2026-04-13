@@ -27,42 +27,90 @@ func NewInMemoryRepository() Repository {
 	}
 }
 
+//----------------------------------------------------------------------------------------------
+
 func (r *inMemoryRepository) Create(documentNumber string) (*Account, error) {
+
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if _, exists := r.byDoc[documentNumber]; exists {
+	if r.checkDocumentNumberExist(documentNumber) {
 		return nil, http.ErrAccountAlreadyExists
 	}
 
-	acc := &Account{
-		AccountID:      r.nextID,
-		DocumentNumber: documentNumber,
-	}
-	r.accounts[r.nextID] = acc
-	r.byDoc[documentNumber] = acc
-	r.nextID++
+	acc := r.addNewAccount(documentNumber)
+
+	r.incrementNextID()
+
 	return acc, nil
+
 }
+
 
 func (r *inMemoryRepository) FindByID(accountID int) (*Account, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	acc, exists := r.accounts[accountID]
-	if !exists {
+	if !r.checkAccountIDExists(accountID) {
 		return nil, http.ErrAccountNotFound
 	}
+
+	acc := r.findAccountByID(accountID)
+
 	return acc, nil
 }
+
 
 func (r *inMemoryRepository) FindByDocumentNumber(documentNumber string) (*Account, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	acc, exists := r.byDoc[documentNumber]
-	if !exists {
+	if !r.checkDocumentNumberExist(documentNumber) {
 		return nil, http.ErrAccountNotFound
 	}
+
+	acc := r.findAccountByDocumentNumber(documentNumber)
 	return acc, nil
+}
+
+
+//----------------------------------------------------------------------------------------------
+
+
+func (r *inMemoryRepository) checkDocumentNumberExist(documentNumber string) bool {
+	if _, exist := r.byDoc[documentNumber]; exist {
+		return true
+	}
+	return false
+}
+
+func (r *inMemoryRepository) addNewAccount(documentNumber string) *Account {
+	acc := &Account{
+		AccountID: r.nextID,
+		DocumentNumber: documentNumber,
+	}
+
+	r.accounts[acc.AccountID] = acc
+	r.byDoc[acc.DocumentNumber] = acc
+
+	return acc
+}
+
+func (r *inMemoryRepository) incrementNextID() {
+	r.nextID += 1
+}
+
+func (r *inMemoryRepository) checkAccountIDExists(accountID int) bool {
+	if _, exist := r.accounts[accountID]; exist {
+		return true
+	}
+	return false
+}
+
+func (r *inMemoryRepository) findAccountByID(accountID int) *Account {
+	return r.accounts[accountID]
+}
+
+func (r *inMemoryRepository) findAccountByDocumentNumber(documentNumber string) *Account {
+	return r.byDoc[documentNumber]
 }
